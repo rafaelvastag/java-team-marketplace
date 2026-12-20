@@ -1,0 +1,18 @@
+{
+  "name": "java-team-marketplace",
+  "owner": {
+    "name": "Time Java"
+  },
+  "metadata": {
+    "description": "Plugins do time: padrões Java/Spring Boot, arquitetura hexagonal, testes Gherkin e diagramas draw.io",
+    "version": "1.1.0"
+  },
+  "plugins": [
+    {
+      "name": "java-team-toolkit",
+      "description": "Skills do time: Java 21 + Spring Boot 4 com virtual threads e resiliência, hexagonal estrita, testes BDD com Gherkin/Cucumber e diagramas de fluxo em draw.io",
+      "version": "1.1.0",
+      "source": "./plugins/java-team-toolkit"
+    }
+  ]
+}
