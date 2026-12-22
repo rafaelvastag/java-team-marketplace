@@ -22,11 +22,15 @@ Valem para toda história. Ajuste ao time e mantenha curto: os agentes leem este
 10. Transição de estado inválida é rejeitada e registrada.
 11. Valor monetário usa `BigDecimal`, com escala e arredondamento definidos por regra.
 
+## Observabilidade
+
+12. Toda fila consumida e toda transição de estado emitem as métricas da skill `observabilidade`, mesmo que a spec não cite.
+
 ## Testes
 
-12. Todo critério de aceite tem ao menos um cenário automatizado.
-13. Teste valida comportamento, não detalhe de implementação.
+13. Todo critério de aceite tem ao menos um cenário automatizado.
+14. Teste valida comportamento, não detalhe de implementação.
 
 ## Segurança
 
-14. Nenhum segredo, dado pessoal ou dado de cliente em código, log, teste, spec ou prompt.
+15. Nenhum segredo, dado pessoal ou dado de cliente em código, log, teste, spec ou prompt.

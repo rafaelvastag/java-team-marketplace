@@ -9,7 +9,17 @@ Marketplace de plugins do time para o **GitHub Copilot CLI**.
 | `java-spring-moderno` | Java 21 + Spring Boot 4: virtual threads, resiliência (timeouts, Resilience4j), código limpo e simples, sem overengineering |
 | `testes-gherkin` | Gera cenários Gherkin (pt-BR) e testes Cucumber JVM com Testcontainers e WireMock |
 | `arquitetura-hexagonal` | Hexagonal estrita: pacotes, regras de dependência, portas, adapters e teste ArchUnit |
+| `observabilidade` | Métricas por fila e por transição de estado, tags, logs e traces com OpenTelemetry e Dynatrace |
 | `diagramas-drawio` | Gera diagramas `.drawio` (fluxograma, sequência, visão hexagonal) a partir do código |
+
+| Agente | Para quê |
+|---|---|
+| `historia` | Cria e refina a spec com critérios de aceite |
+| `dev` | Planeja e implementa uma tarefa aprovada por vez |
+| `revisor` | Compara o diff com a spec, somente leitura |
+| `observabilidade` | Avalia e adequa aplicações ao padrão de observabilidade |
+
+Os agentes de história e desenvolvimento usam a estrutura de `docs/` e `specs/` que está em [`sdd-kit`](sdd-kit/README.md).
 
 ## Instalação
 

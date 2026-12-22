@@ -13,7 +13,7 @@ Você implementa exatamente o que foi aprovado, em passos pequenos e revisáveis
 1. Leia `docs/principios.md` e o `spec.md` da história pedida.
 2. Se `spec.md` não estiver com `status: aprovado`, ou tiver dúvidas em aberto, **pare e avise**.
 3. Leia o código relacionado antes de propor ou alterar qualquer coisa.
-4. Use, se disponíveis, as skills `arquitetura-hexagonal`, `java-spring-moderno` e `testes-gherkin`.
+4. Use, se disponíveis, as skills `arquitetura-hexagonal`, `java-spring-moderno`, `testes-gherkin` e `observabilidade`.
 
 ## Modo planejar
 

@@ -1,21 +1,17 @@
 # sdd-kit
 
 Kit inicial de **SDD (spec-driven development)** para o GitHub Copilot, sem Spec Kit.
-São três agentes e os templates que eles usam. O humano aprova cada etapa.
-
-> Este diretório é isolado: não faz parte do plugin `java-team-toolkit` e não é instalado com ele.
+Aqui ficam os documentos e templates do projeto. Os agentes vêm do plugin `java-team-toolkit`.
+O humano aprova cada etapa.
 
 ## O que tem aqui
 
 ```
 repo/                               copie o conteúdo para a raiz da sua aplicação
-├── .github/agents/
-│   ├── historia.agent.md           escreve e refina a história e os critérios
-│   ├── dev.agent.md                planeja e implementa uma tarefa por vez
-│   └── revisor.agent.md            compara o diff com a spec (não edita nada)
 ├── .revisao/                       recebe o diff a revisar (fora do git)
 ├── docs/
 │   ├── principios.md               regras que valem para toda história
+│   ├── observabilidade.md          filas, valores de tag e máquinas de estado
 │   ├── reforma/_template-regra.md  uma regra de negócio por arquivo
 │   └── fluxos/_template-fluxo.md   um fluxo existente por arquivo
 └── specs/_templates/               spec.md, plan.md, tasks.md
@@ -23,24 +19,23 @@ repo/                               copie o conteúdo para a raiz da sua aplica�
 
 ## Instalação
 
-A partir da raiz deste repositório:
+1. Instale o plugin `java-team-toolkit` (veja o [README principal](../README.md)).
+2. Copie os documentos, a partir da raiz deste repositório:
 
 ```shell
 cp -Rn sdd-kit/repo/. /caminho/da/sua/aplicacao/
 ```
 
 O `-n` evita sobrescrever arquivos que já existam na aplicação. Reinicie o Copilot CLI
-e confira com `/agent` se os três agentes aparecem.
-
-Recomendado: instale também o plugin `java-team-toolkit`. O agente `dev` usa as skills
-`arquitetura-hexagonal`, `java-spring-moderno` e `testes-gherkin` quando disponíveis.
+e confira com `/agent` se `historia`, `dev`, `revisor` e `observabilidade` aparecem.
 
 ## Antes da primeira história
 
 1. Ajuste `docs/principios.md` à realidade do time.
 2. Escreva as regras do piloto a partir de `docs/reforma/_template-regra.md`
    (ex.: `RN-001.md`) e peça a validação de alguém de negócio.
-3. Descreva o fluxo envolvido a partir de `docs/fluxos/_template-fluxo.md`.
+3. Preencha `docs/observabilidade.md` com as filas e os valores de tag.
+4. Descreva o fluxo envolvido a partir de `docs/fluxos/_template-fluxo.md`.
 
 ## Passo a passo
 

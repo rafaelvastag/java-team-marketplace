@@ -1,10 +1,11 @@
 {
   "name": "java-team-toolkit",
-  "description": "Skills do time: Java 21 + Spring Boot 4 com virtual threads e resiliência, arquitetura hexagonal estrita, testes BDD com Gherkin/Cucumber e diagramas de fluxo em draw.io",
-  "version": "1.1.0",
+  "description": "Agentes (história, dev, revisor, observabilidade) e skills do time: Java 21 + Spring Boot 4 com virtual threads e resiliência, arquitetura hexagonal estrita, testes BDD com Gherkin/Cucumber, observabilidade com OpenTelemetry/Dynatrace e diagramas de fluxo em draw.io",
+  "version": "1.2.0",
   "author": {
     "name": "Time Java"
   },
-  "keywords": ["java", "spring-boot", "virtual-threads", "resilience4j", "hexagonal", "gherkin", "cucumber", "drawio"],
+  "keywords": ["java", "spring-boot", "virtual-threads", "resilience4j", "hexagonal", "gherkin", "cucumber", "drawio", "sdd", "opentelemetry", "dynatrace"],
+  "agents": "agents/",
   "skills": "skills/"
 }
