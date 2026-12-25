@@ -5,13 +5,13 @@
   },
   "metadata": {
     "description": "Plugins do time: padrões Java/Spring Boot, arquitetura hexagonal, testes Gherkin e diagramas draw.io",
-    "version": "1.2.0"
+    "version": "1.3.0"
   },
   "plugins": [
     {
       "name": "java-team-toolkit",
-      "description": "Agentes (história, dev, revisor, observabilidade) e skills do time: Java 21 + Spring Boot 4 com virtual threads e resiliência, hexagonal estrita, testes BDD com Gherkin/Cucumber, observabilidade com OpenTelemetry/Dynatrace e diagramas de fluxo em draw.io",
-      "version": "1.2.0",
+      "description": "Agentes (história, dev, revisor, observabilidade, orquestrador) e skills do time: Java 21 + Spring Boot 4 com virtual threads e resiliência, hexagonal estrita, testes BDD com Gherkin/Cucumber, observabilidade com OpenTelemetry/Dynatrace e diagramas de fluxo em draw.io",
+      "version": "1.3.0",
       "source": "./plugins/java-team-toolkit"
     }
   ]

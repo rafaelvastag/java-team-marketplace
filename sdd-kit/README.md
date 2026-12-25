@@ -58,6 +58,12 @@ Para gerar o diff do passo 7, com as tarefas já commitadas:
 git diff main...HEAD > .revisao/diff.patch
 ```
 
+### Com o orquestrador
+
+Os passos 5 a 7 podem ser feitos de uma vez, uma tarefa por vez. Escolha `orquestrador` e peça
+"Conduza a T001 da 001". Ele chama `dev` e `revisor`, mostra diff, testes e achados, e para.
+Você decide, faz o commit e só então pede a próxima.
+
 ## Aprovação
 
 Só uma pessoa muda o cabeçalho para aprovado:
