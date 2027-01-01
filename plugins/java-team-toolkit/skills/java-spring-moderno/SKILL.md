@@ -161,7 +161,7 @@ Regras:
 - Validação de entrada com Bean Validation (`@Valid`, `@NotBlank`...) na borda.
 - Configuração tipada com `@ConfigurationProperties` + record, nunca `@Value` espalhado.
 - Lombok: evite; records cobrem a maioria dos casos. Se o projeto já usa, mantenha consistente.
-- Logs estruturados, sem dados sensíveis (CPF, cartão, token). Use `traceId` do Micrometer Tracing.
+- Logs estruturados, sem dados sensíveis (CPF, cartão, token). Com `trace_id`, conforme a skill `observabilidade`.
 
 ### Exemplo de controller enxuto
 
