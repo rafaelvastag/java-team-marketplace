@@ -25,6 +25,7 @@ Valem para toda história. Ajuste ao time e mantenha curto: os agentes leem este
 ## Observabilidade
 
 12. Toda fila consumida e toda transição de estado emitem as métricas da skill `observabilidade`, mesmo que a spec não cite.
+    Falha de telemetria nunca afeta o processamento, e todo fluxo tem teste que prova isso.
 
 ## Testes
 

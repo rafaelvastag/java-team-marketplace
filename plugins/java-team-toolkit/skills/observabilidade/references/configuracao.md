@@ -1,84 +1,100 @@
-# Configuração: OpenTelemetry e Dynatrace
+# Configuração, consultas e conferência
 
 ## 1. Descubra como a aplicação é instrumentada
 
 Procure nas dependências, no Dockerfile, no manifesto do Kubernetes e nas variáveis `OTEL_*`.
-Use **um** caminho para métricas da aplicação. Dois ao mesmo tempo podem duplicar dados.
 
 | Caminho | Sinal |
 |---|---|
-| Starter do Spring | `spring-boot-starter-opentelemetry` ou `micrometer-registry-otlp` |
+| Biblioteca corporativa | artefato interno de observabilidade, no parent, no BOM ou como starter |
 | Agente Java do OpenTelemetry | `-javaagent:opentelemetry-javaagent.jar` |
+| Starter do Spring | `spring-boot-starter-opentelemetry` |
 | Starter da comunidade OpenTelemetry | `opentelemetry-spring-boot-starter` |
 | Dynatrace OneAgent | injetado pelo operador ou pela imagem |
 
-Se houver mais de um, ou nenhum, pare e pergunte. Não troque a instrumentação por conta própria.
+A biblioteca pode conviver com um agente. Dois SDKs, ou dois exportadores da mesma métrica, duplicam dados: pare e pergunte. Não troque a instrumentação por conta própria.
 
-## 2. Temporalidade delta (obrigatória)
+**Amostragem:** veja a taxa de traces. Abaixo de 100%, parte dos eventos não aparece no Dynatrace, e isso não é defeito do fluxo.
 
-O Dynatrace só aceita contadores e histogramas OTLP em **delta**. O padrão do Micrometer é cumulativo,
-e nesse caso as métricas são rejeitadas.
+## 2. Um envio, dois destinos
 
-Com o exportador OTLP do Micrometer (starter do Spring), enviando para um Collector:
-
-```yaml
-management:
-  otlp:
-    metrics:
-      export:
-        url: ${OTLP_METRICS_URL:http://localhost:4318/v1/metrics}
-        aggregation-temporality: delta
+```text
+aplicação → Collector → Prometheus/Mimir → Grafana
+                      → Dynatrace
 ```
 
-Prefira a propriedade à variável de ambiente: há relato de que o Spring Boot ignorava
-`OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE`
-(https://github.com/spring-projects/spring-boot/issues/47646). Confira na versão usada.
+A aplicação envia uma vez, e o Collector distribui. Não coloque um segundo exportador na aplicação.
 
-Com o agente Java do OpenTelemetry:
+**Cuidado com a temporalidade.** O Prometheus e o Mimir esperam métrica cumulativa, que é o padrão do OpenTelemetry. O Dynatrace só aceita contador e histograma em delta.
 
+| Destino das métricas | Na aplicação | No Collector |
+|---|---|---|
+| Só Mimir | padrão (cumulativa) | nada |
+| Mimir e Dynatrace | padrão (cumulativa) | `cumulative_to_delta` só no pipeline do Dynatrace |
+| Só Dynatrace | delta, ou conversão no Collector | conforme a escolha |
+
+Trocar a aplicação para delta resolve o Dynatrace e pode quebrar os painéis do Grafana. Confirme os destinos em `docs/observabilidade.md` antes de mexer. O Collector costuma ser da plataforma: registre como pedido.
+
+## 3. Envio que não atrapalha
+
+- Exportação assíncrona e em lote. Nunca `SimpleSpanProcessor` nem `forceFlush()` no fluxo.
+- Timeout curto e fila limitada, com descarte quando encher.
+- O Collector não entra em readiness nem liveness.
+- O flush do encerramento cabe no tempo que o pod tem para terminar.
+
+## 4. Consultas
+
+Ajuste os nomes aos que aparecem no seu ambiente: a exportação para Prometheus troca pontos por `_` e acrescenta sufixos.
+
+Grafana (PromQL):
+
+```text
+# Mensagens por minuto, por resultado
+sum by (resultado) (rate(mensageria_processamento_duracao_seconds_count{fluxo="$fluxo"}[$__rate_interval])) * 60
+
+# p95 do processamento
+histogram_quantile(0.95, sum by (le) (rate(mensageria_processamento_duracao_seconds_bucket{fluxo="$fluxo"}[$__rate_interval])))
+
+# Parte das entregas com erro
+sum(rate(mensageria_processamento_duracao_seconds_count{fluxo="$fluxo",resultado=~"falha|dlq"}[$__rate_interval]))
+  / sum(rate(mensageria_processamento_duracao_seconds_count{fluxo="$fluxo"}[$__rate_interval]))
 ```
-OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=delta
-OTEL_INSTRUMENTATION_MICROMETER_ENABLED=true
+
+Some os contadores entre os pods e calcule percentil a partir dos buckets. Nunca faça média de percentil.
+
+Dynatrace (DQL):
+
+```text
+// A vida de um evento
+fetch spans, from: now() - 24h
+| filter negocio.evento_id == "VALOR"
+| fields start_time, span.name, negocio.fila, negocio.resultado, negocio.erro, duration, trace.id
+| sort start_time asc
+
+// Erros do fluxo, por motivo
+fetch spans, from: now() - 2h
+| filter negocio.fluxo == "VALOR" and span.status_code == "error"
+| summarize total = count(), by: { negocio.fila, negocio.erro }
+| sort total desc
+
+// Consumo sem origem: sinal de contexto perdido
+fetch spans, from: now() - 2h
+| filter span.kind == "consumer" and isNull(span.parent_id)
+| summarize total = count(), by: { service.name, span.name }
 ```
 
-A segunda variável liga a ponte que exporta as métricas do Micrometer pelo agente.
+## 5. Como conferir
 
-Atenção: se o Dynatrace Operator injeta a configuração OTLP, definir qualquer
-`OTEL_EXPORTER_OTLP_*` no container faz com que ele deixe de injetar as demais. Confirme antes com a plataforma.
-
-## 3. Histogramas
-
-- Use os limites (`serviceLevelObjectives`) do código de referência. Ajuste ao tempo real do fluxo.
-- **Não use** `publishPercentiles(...)`: ele exporta no formato Summary, que o Dynatrace não aceita.
-- Os percentis são calculados no Dynatrace a partir dos buckets.
-
-## 4. Identificação do serviço
-
-`service.name`, versão e ambiente são atributos de recurso, não tags em cada métrica.
-
-## 5. Logs em JSON
-
-```yaml
-logging:
-  structured:
-    format:
-      console: ecs
-```
-
-Confira se `trace_id` e `span_id` chegam ao Dynatrace com esses nomes e se o log aparece ligado ao trace.
-Se já houver um formato exigido pela plataforma, use o dela.
-
-## 6. Como conferir
-
-1. Teste automatizado com `SimpleMeterRegistry`, verificando nomes e tags.
-2. Em desenvolvimento, processe uma mensagem válida, uma inválida e uma duplicada.
-3. No Dynatrace, busque as três métricas e filtre por `fluxo` e `arranjo`.
-4. Se não aparecerem, procure rejeição por `UNSUPPORTED_METRIC_TYPE_MONOTONIC_CUMULATIVE_SUM`: é falta de delta.
+1. Testes de `references/codigo.md`, inclusive com a telemetria falhando.
+2. Em desenvolvimento, processe uma mensagem válida, uma inválida, uma duplicada e uma reentregue.
+3. Pare o Collector e processe outra: o fluxo precisa terminar normalmente.
+4. No Grafana, veja o fluxo no painel. No Dynatrace, busque pelo ID do evento e responda às 10 perguntas da skill.
 
 Segredos e tokens vêm de variável de ambiente ou cofre, nunca do `application.yml`.
 
 ## Fontes
 
-- https://docs.dynatrace.com/docs/ingest-from/extend-dynatrace/extend-metrics/ingestion-methods/micrometer/otlp-registry
-- https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api/about-metrics-ingest
-- https://docs.micrometer.io/micrometer/reference/implementations/otlp
+- https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api
+- https://docs.dynatrace.com/docs/shortlink/opentelemetry-metrics-limitations
+- https://docs.dynatrace.com/docs/semantic-dictionary/fields
+- https://opentelemetry.io/docs/specs/semconv/messaging/messaging-spans/

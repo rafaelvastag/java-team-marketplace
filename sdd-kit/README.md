@@ -11,7 +11,7 @@ repo/                               copie o conteúdo para a raiz da sua aplica�
 ├── .revisao/                       recebe o diff a revisar (fora do git)
 ├── docs/
 │   ├── principios.md               regras que valem para toda história
-│   ├── observabilidade.md          filas, valores de tag e máquinas de estado
+│   ├── observabilidade.md          padrão da empresa, filas, valores e painéis
 │   ├── reforma/_template-regra.md  uma regra de negócio por arquivo
 │   └── fluxos/_template-fluxo.md   um fluxo existente por arquivo
 └── specs/_templates/               spec.md, plan.md, tasks.md
@@ -34,7 +34,7 @@ e confira com `/agent` se `historia`, `dev`, `revisor` e `observabilidade` apare
 1. Ajuste `docs/principios.md` à realidade do time.
 2. Escreva as regras do piloto a partir de `docs/reforma/_template-regra.md`
    (ex.: `RN-001.md`) e peça a validação de alguém de negócio.
-3. Preencha `docs/observabilidade.md` com as filas e os valores de tag.
+3. Preencha `docs/observabilidade.md` com o padrão de observabilidade da empresa, as filas e os valores.
 4. Descreva o fluxo envolvido a partir de `docs/fluxos/_template-fluxo.md`.
 
 ## Passo a passo
